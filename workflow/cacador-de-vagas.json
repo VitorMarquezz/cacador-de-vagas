@@ -1,0 +1,614 @@
+{
+  "name": "Caçador de Vagas",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        -48
+      ],
+      "id": "36b40e28-e76a-4924-8d1b-c46661e5e21c",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "Run actor and get dataset",
+        "actorId": {
+          "__rl": true,
+          "value": "https://console.apify.com/actors/hKByXkMQaC5Qt9UMN?addFromActorId=hKByXkMQaC5Qt9UMN",
+          "mode": "url",
+          "__regex": "https://console.apify.com/actors/([a-zA-Z0-9]+).*"
+        },
+        "customBody": "{\n  \"urls\": [\n    \"https://www.linkedin.com/jobs/search/?keywords=Desenvolvedor%20J%C3%BAnior&location=Brazil&f_WT=2&f_E=1%2C2&f_TPR=r604800\",\n    \"https://www.linkedin.com/jobs/search/?keywords=Est%C3%A1gio%20Desenvolvimento&location=Brazil&f_WT=2&f_E=1%2C2&f_TPR=r604800\",\n    \"https://www.linkedin.com/jobs/search/?keywords=Est%C3%A1gio%20TI&location=Brazil&f_WT=2&f_E=1%2C2&f_TPR=r604800\",\n    \"https://www.linkedin.com/jobs/search/?keywords=Suporte%20T%C3%A9cnico&location=Brazil&f_WT=2&f_E=1%2C2&f_TPR=r604800\",\n    \"https://www.linkedin.com/jobs/search/?keywords=Help%20Desk&location=Brazil&f_WT=2&f_E=1%2C2&f_TPR=r604800\",\n    \"https://www.linkedin.com/jobs/search/?keywords=Intelig%C3%AAncia%20Artificial&location=Brazil&f_WT=2&f_E=1%2C2&f_TPR=r604800\",\n    \"https://www.linkedin.com/jobs/search/?keywords=AI%20Engineer&location=Brazil&f_WT=2&f_E=1%2C2&f_TPR=r604800\",\n    \"https://www.linkedin.com/jobs/search/?keywords=Desenvolvedor%20J%C3%BAnior&location=Uberl%C3%A2ndia%2C%20Minas%20Gerais%2C%20Brazil&f_E=1%2C2&f_TPR=r604800\",\n    \"https://www.linkedin.com/jobs/search/?keywords=Est%C3%A1gio%20Desenvolvimento&location=Uberl%C3%A2ndia%2C%20Minas%20Gerais%2C%20Brazil&f_E=1%2C2&f_TPR=r604800\",\n    \"https://www.linkedin.com/jobs/search/?keywords=Est%C3%A1gio%20TI&location=Uberl%C3%A2ndia%2C%20Minas%20Gerais%2C%20Brazil&f_E=1%2C2&f_TPR=r604800\",\n    \"https://www.linkedin.com/jobs/search/?keywords=Suporte%20T%C3%A9cnico&location=Uberl%C3%A2ndia%2C%20Minas%20Gerais%2C%20Brazil&f_E=1%2C2&f_TPR=r604800\",\n    \"https://www.linkedin.com/jobs/search/?keywords=Help%20Desk&location=Uberl%C3%A2ndia%2C%20Minas%20Gerais%2C%20Brazil&f_E=1%2C2&f_TPR=r604800\",\n    \"https://www.linkedin.com/jobs/search/?keywords=Intelig%C3%AAncia%20Artificial&location=Uberl%C3%A2ndia%2C%20Minas%20Gerais%2C%20Brazil&f_E=1%2C2&f_TPR=r604800\",\n    \"https://www.linkedin.com/jobs/search/?keywords=AI%20Engineer&location=Uberl%C3%A2ndia%2C%20Minas%20Gerais%2C%20Brazil&f_E=1%2C2&f_TPR=r604800\"\n  ],\n  \"limitPerSource\": 50,\n  \"scrapeCompany\": false\n}"
+      },
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 2,
+      "position": [
+        16,
+        0
+      ],
+      "id": "c0c5ef5f-669a-4618-8eac-be013c90f0a6",
+      "name": "Run an Actor and get dataset",
+      "credentials": {
+        "apifyApi": {
+          "id": "3GSvoMGW9CiKQKO3",
+          "name": "Apify account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// =====================================================\n// FILTRO DE VAGAS: DEV JÚNIOR, ESTÁGIO, SUPORTE/HELP DESK, TI E IA (nó Code do n8n)\n// Modo do nó: \"Run Once for All Items\"\n// =====================================================\n\n// ===== CONFIGURAÇÃO =====\n\n// 1. ÁREA: pelo menos um destes termos precisa estar no TÍTULO\nconst titulosFoco = [\n  // Desenvolvimento de software\n  'desenvolvedor', 'desenvolvedora', 'desenvolvimento', 'developer', 'programador',\n  'programadora', 'software', 'engenheiro de software', 'software engineer',\n  'frontend', 'front end', 'backend', 'back end', 'fullstack', 'full stack',\n  'javascript', 'typescript', 'react', 'node', 'nodejs', 'node.js',\n  // Suporte e help desk de TI\n  'suporte tecnico', 'suporte de ti', 'suporte ti', 'analista de suporte',\n  'tecnico de suporte', 'suporte n1', 'suporte n2', 'help desk', 'helpdesk',\n  'service desk', 'technical support', 'it support', 'ti',\n  'tecnologia da informacao',\n  // IA e automação\n  'ia', 'ai', 'inteligencia artificial', 'artificial intelligence',\n  'machine learning', 'llm', 'automacao', 'automation'\n];\n\n// 2. NÍVEL: o título precisa indicar vaga de entrada...\nconst titulosNivel = [\n  'estagio', 'estagiario', 'estagiaria', 'trainee', 'intern', 'internship',\n  'junior', 'jr', 'assistente', 'auxiliar', 'entry level'\n];\n// ...OU o LinkedIn precisa ter classificado a vaga como de entrada\nconst senioridadesDeEntrada = ['internship', 'entry level'];\n\n// 3. Termos que DESCARTAM a vaga pelo TÍTULO\nconst termosDescarte = [\n  // Senioridade e cargos de gestão\n  'senior', 'sr', 'pleno', 'pl', 'especialista', 'specialist',\n  'staff', 'principal', 'lead', 'head', 'manager', 'gerente',\n  'coordenador', 'director', 'diretor',\n  // Stacks distantes da sua (JavaScript/TypeScript)\n  'java', 'php', 'c#', '.net', 'asp.net', 'golang', 'ruby', 'kotlin',\n  'delphi', 'cobol', 'abap', 'sap', 'salesforce',\n  // Mobile\n  'mobile', 'ios', 'android', 'flutter', 'swift', 'react native',\n  // Outras áreas\n  'qa', 'tester', 'devops', 'sre',\n  'engenheiro de dados', 'data engineer', 'cientista de dados', 'data scientist'\n];\n\n// Fora de Uberlândia, a vaga precisa ser remota. Estes termos no título\n// ou no local denunciam que ela é híbrida ou presencial.\nconst termosHibrido = ['hibrido', 'hibrida', 'hybrid', 'presencial', 'on site', 'onsite'];\n\n// 4. LOCALIZAÇÃO: a vaga passa se for da sua cidade (qualquer modalidade)\n//    OU se for remota (qualquer lugar do Brasil)\nconst cidadesAceitas = ['uberlandia'];\n\n// Palavras que indicam vaga remota no título ou no local\nconst termosRemoto = ['remoto', 'remota', 'remote', 'home office', 'anywhere', 'teletrabalho'];\n\n// 5. SENIORIDADE informada pelo LinkedIn (campo \"seniorityLevel\")\n//    Valores possíveis incluem: Internship, Entry level, Associate,\n//    Mid-Senior level, Director, Executive, Not Applicable\nconst senioridadesDescartadas = ['mid-senior level', 'director', 'executive'];\n\n// Teto de segurança. O limite de verdade (50) fica no nó Limit,\n// DEPOIS de tirar as vagas já vistas na Data Table.\nconst LIMITE_VAGAS = 1000; // o limite real fica no nó Limit, depois da memória\n\n// Tamanho máximo da descrição enviada para a IA (economiza tokens)\nconst TAMANHO_DESCRICAO = 1200;\n\n// ===== FUNÇÕES AUXILIARES =====\n\n// Transforma o HTML da descrição em texto puro.\n// Ex.: \"<p>Sobre a vaga</p><br><li>React</li>\" -> \"Sobre a vaga React\"\nfunction limparHtml(html) {\n  return (html || '')\n    .replace(/<[^>]*>/g, ' ')   // troca cada tag <...> por espaço\n    .replace(/&nbsp;/g, ' ')    // entidades HTML mais comuns\n    .replace(/&amp;/g, '&')\n    .replace(/&lt;/g, '<')\n    .replace(/&gt;/g, '>')\n    .replace(/&quot;/g, '\"')\n    .replace(/&#39;/g, "'");\n}\n\n// Deixa o texto num formato padrão: minúsculo, sem acento,\n// com \"-\", \"_\" e \"/\" trocados por espaço.\n// Ex.: \"Front-End Sênior\" -> \"front end senior\"\nfunction normalizar(texto) {\n  return (texto || '')\n    .toLowerCase()\n    .normalize('NFD')                  // separa a letra do acento: \"ê\" -> \"e\" + \"^\"\n    .replace(/[̀-ͯ]/g, '')   // remove os acentos que ficaram soltos\n    .replace(/[-_/]/g, ' ')            // troca - _ / por espaço\n    .replace(/\\s+/g, ' ')              // junta espaços repetidos\n    .trim();\n}\n\n// Caracteres como \".\" e \"+\" têm significado especial em regex.\n// Esta função faz com que eles sejam lidos como texto comum.\nfunction escaparRegex(texto) {\n  return texto.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');\n}\n\n// Monta uma regex que só encontra o termo como PALAVRA INTEIRA:\n// não pode ter letra ou número colado antes nem depois.\n// Assim \"java\" NÃO é encontrado dentro de \"javascript\".\nfunction criarBusca(termos) {\n  const padrao = termos.map(t => escaparRegex(normalizar(t))).join('|');\n  return new RegExp(`(?<![a-z0-9])(${padrao})(?![a-z0-9])`);\n}\n\nconst buscaFoco = criarBusca(titulosFoco);\nconst buscaNivel = criarBusca(titulosNivel);\nconst buscaHibrido = criarBusca(termosHibrido);\nconst buscaDescarte = criarBusca(termosDescarte);\nconst buscaCidade = criarBusca(cidadesAceitas);\nconst buscaRemoto = criarBusca(termosRemoto);\n\n// Decide se a vaga é remota.\n// 1º olha a URL de busca que trouxe a vaga (campo \"inputUrl\"):\n//    se a busca tinha o filtro f_WT=2, o próprio LinkedIn já disse que é remota;\n// 2º procura palavras de \"remoto\" no título e no local;\n// 3º local só com o país (\"Brazil\") costuma ser vaga remota.\nfunction ehRemota(vaga) {\n  if ((vaga.inputUrl || '').includes('f_WT=2')) return true;\n\n  const texto = normalizar(`${vaga.title} ${vaga.location}`);\n  if (buscaRemoto.test(texto)) return true;\n\n  const local = normalizar(vaga.location);\n  return local === 'brazil' || local === 'brasil';\n}\n\n// A vaga serve se for na sua cidade OU se for remota\nfunction localValido(vaga) {\n  // Na sua cidade: qualquer modalidade\n  if (buscaCidade.test(normalizar(vaga.location))) return true;\n  // Fora dela: só remota, e sem \"híbrido/presencial\" no título ou no local\n  const texto = normalizar(`${vaga.title} ${vaga.location}`);\n  if (buscaHibrido.test(texto)) return false;\n  return ehRemota(vaga);\n}\n\n// Descarta pelo nível que o próprio LinkedIn informou\nfunction senioridadeValida(vaga) {\n  const nivel = (vaga.seniorityLevel || '').toLowerCase().trim();\n  return !senioridadesDescartadas.includes(nivel);\n}\n\n// Vaga de entrada: pelo título OU pela classificação do LinkedIn\nfunction nivelValido(vaga, titulo) {\n  const nivel = (vaga.seniorityLevel || '').toLowerCase().trim();\n  return buscaNivel.test(titulo) || senioridadesDeEntrada.includes(nivel);\n}\n\n// ===== FILTRO =====\n\nconst vagasFiltradas = $input.all().filter(item => {\n  const titulo = normalizar(item.json.title);\n  const tituloValido = buscaFoco.test(titulo);\n  const ehDescartado = buscaDescarte.test(titulo);\n  return tituloValido\n    && nivelValido(item.json, titulo)\n    && !ehDescartado\n    && localValido(item.json)\n    && senioridadeValida(item.json);\n});\n\n// ===== REMOVE DUPLICADAS =====\n// Set = coleção que não aceita valores repetidos.\n// ATENÇÃO: confira no n8n o nome real do campo de ID/link que o actor devolve.\nconst vistos = new Set();\nconst vagasUnicas = vagasFiltradas.filter(item => {\n  const chave = item.json.id || item.json.link || `${item.json.title}|${item.json.companyName}`;\n  if (vistos.has(chave)) return false;\n  vistos.add(chave);\n  return true;\n});\n\n// ===== SAÍDA =====\nreturn vagasUnicas.slice(0, LIMITE_VAGAS).map(item => ({\n  json: {\n    ...item.json,\n    // Junta espaços e quebras de linha (que também gastam tokens) e corta o texto\n    // O actor devolve \"descriptionText\" (texto puro) e/ou \"descriptionHtml\".\n    // Usa o texto puro se existir; senão, limpa o HTML.\n    description: (item.json.descriptionText || limparHtml(item.json.descriptionHtml) || '')\n      .replace(/\\s+/g, ' ')\n      .trim()\n      .slice(0, TAMANHO_DESCRICAO)\n  }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        400,
+        0
+      ],
+      "id": "1ee03f27-54f6-4afa-930c-52f2373d720b",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Você é um recrutador técnico de vagas de entrada em tecnologia (estágio, trainee e júnior). Avalie a aderência desta vaga ao perfil do candidato.\n\nPERFIL DO CANDIDATO:\n- Formação: cursando Ciência da Computação, 4º semestre, formatura prevista em 12/2028.\n- Objetivo: PRIMEIRA vaga em tecnologia (estágio, trainee ou júnior). Sem experiência profissional formal na área.\n- Áreas de interesse: desenvolvimento de software (front-end, back-end, full stack), suporte técnico / help desk / TI, e IA e automação.\n- Conhecimentos comprovados em projetos:\n  - Front-end: JavaScript, TypeScript, React, Vite, HTML, CSS.\n  - Back-end: Node.js, Express, APIs REST, autenticação JWT, Swagger.\n  - Banco de dados: PostgreSQL e MongoDB, com Prisma e Mongoose.\n  - IA e automação: n8n com integração a modelos de linguagem (API da Groq), escrita de prompts, tratamento de respostas JSON, controle de limites de API (rate limit) e tratamento de erros.\n  - Git e GitHub (branches, Pull Requests, Conventional Commits). Deploy na Vercel e no Render.\n- Suporte e TI: pacote Office, formatação de computadores e instalação/configuração do Windows. Sem experiência em redes (configuração de roteador e Wi-Fi).\n- Em estudo (conta como CONHECIMENTO INICIAL, não como domínio): Python, SQL escrito à mão, Docker.\n- Localização: Uberlândia - MG. Aceita qualquer modalidade em Uberlândia; fora dela, só 100% remoto.\n\nDADOS DA VAGA:\nVaga: {{ $json.title }}\nEmpresa: {{ $json.companyName }}\nLocal: {{ $json.location }}\nDescrição: {{ $json.description }}\n\nCOMO AVALIAR:\n- Separe requisitos OBRIGATÓRIOS de DIFERENCIAIS. Diferenciais que faltam pesam pouco.\n- Em vaga de entrada, a empresa espera alguém aprendendo: conhecimento \"em estudo\" atende parcialmente um requisito básico, mas não um avançado.\n- Stack parecida conta a favor (ex.: vaga pede Vue e o candidato sabe React; pede NestJS e ele sabe Express).\n- Verifique a ELEGIBILIDADE: estágio exige estar matriculado (curso aceito, semestre ou formatura); trainee costuma exigir graduação concluída; júnior pode exigir formação completa.\n- Fora de Uberlândia, a vaga só serve se for 100% remota. Se a descrição disser híbrido ou presencial em outra cidade, o score máximo é 10.\n\nCRITÉRIOS DO SCORE (0 a 100):\n- 80 a 100: vaga de entrada, candidato elegível e com a maioria dos obrigatórios atendidos.\n- 60 a 79: vaga de entrada, elegível, mas falta 1 obrigatório importante.\n- 30 a 59: faltam vários obrigatórios, ou a stack é bem diferente da do candidato.\n- 0 a 29: candidato não elegível, vaga não é de entrada, ou não tem relação com as áreas de interesse.\n- Se exigir 1 ano de experiência profissional, o score máximo é 60.\n- Se exigir 2 anos ou mais de experiência profissional, o score máximo é 40.\n\nREGRAS:\n- Use apenas informações da descrição. Não invente requisitos.\n- Se a descrição não informar algo, use null ou lista vazia.\n- Responda SOMENTE com o JSON, sem texto antes ou depois e sem ```.\n\nFORMATO DA RESPOSTA:\n{\n  \"score\": <número inteiro de 0 a 100>,\n  \"area\": <\"desenvolvimento\", \"suporte_ti\", \"ia_automacao\" ou \"outra\">,\n  \"tipo_vaga\": <\"estagio\", \"trainee\", \"junior\" ou \"outro\">,\n  \"elegivel\": <true, false ou null>,\n  \"anos_experiencia_exigidos\": <número ou null>,\n  \"remoto\": <true, false ou null>,\n  \"pontos_fortes\": [<no máximo 3 itens curtos>],\n  \"requisitos_faltantes\": [<no máximo 3 itens curtos>],\n  \"resumo_vaga\": \"<no máximo 2 frases>\"\n}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1056,
+        128
+      ],
+      "id": "e6d5e220-6d39-4b16-b23f-35cd5119c59b",
+      "name": "Basic LLM Chain",
+      "retryOnFail": false,
+      "waitBetweenTries": 5000,
+      "maxTries": 5,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        1056,
+        240
+      ],
+      "id": "3e6d78bc-992e-4a06-bade-281a00fc25a7",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "DBBUrwR0hKbp9t1q",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        832,
+        0
+      ],
+      "id": "8aef654d-a1a1-47c0-a5d5-59685ee1a7d6",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "amount": 20
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1344,
+        304
+      ],
+      "id": "cf05d958-2388-43cb-8985-8397c6c43bb8",
+      "name": "Wait",
+      "webhookId": "c5716f29-577b-4655-b4de-a08f034df9ec"
+    },
+    {
+      "parameters": {
+        "jsCode": "// =====================================================\n// TRANSFORMAR A RESPOSTA DA IA EM JSON (nó Code do n8n)\n// Ligar na saída \"done\" do Loop Over Items\n// Modo do nó: \"Run Once for All Items\"\n// =====================================================\n\n// Tenta extrair um objeto JSON do texto da IA.\n// Devolve o objeto ou null se não conseguir.\nfunction extrairJson(texto) {\n  // Remove blocos de código markdown (```json ... ```)\n  const limpo = (texto || '').replace(/```json/gi, '').replace(/```/g, '').trim();\n\n  // Pega do primeiro \"{\" até o último \"}\", ignorando texto antes ou depois\n  const inicio = limpo.indexOf('{');\n  const fim = limpo.lastIndexOf('}');\n  if (inicio === -1 || fim === -1) return null;\n\n  try {\n    return JSON.parse(limpo.slice(inicio, fim + 1));\n  } catch (erro) {\n    return null;\n  }\n}\n\n// Busca a vaga original que gerou esta resposta.\n// itemMatching segue o \"fio\" (paired item) que o n8n guarda entre os nós,\n// o que é mais seguro do que confiar só na posição (índice).\nfunction buscarVaga(index) {\n  try {\n    return $('Code in JavaScript').itemMatching(index).json;\n  } catch (erro) {\n    // Plano B: usa a mesma posição na lista\n    return $('Code in JavaScript').all()[index]?.json || {};\n  }\n}\n\nconst resultados = $input.all().map((item, index) => {\n  const vaga = buscarVaga(index);\n  const analise = extrairJson(item.json.text);\n\n  // Se o LLM Chain falhou (On Error: Continue), a mensagem vem em item.json.error\n  let erro = null;\n  if (item.json.error) erro = 'Falha na chamada da IA: ' + item.json.error;\n  else if (!analise) erro = 'A IA não devolveu um JSON válido';\n\n  return {\n    json: {\n      jobId: vaga.id || null,\n      title: vaga.title || 'Título não informado',\n      company: vaga.companyName || 'Empresa não informada',\n      location: vaga.location || '',\n      url: vaga.link || '',\n      // ?? só troca quando o valor é null/undefined (0 e false continuam valendo)\n      score: analise?.score ?? null,\n      area: analise?.area ?? null,\n      tipo_vaga: analise?.tipo_vaga ?? null,\n      elegivel: analise?.elegivel ?? null,\n      anos_experiencia_exigidos: analise?.anos_experiencia_exigidos ?? null,\n      remoto: analise?.remoto ?? null,\n      pontos_fortes: analise?.pontos_fortes ?? [],\n      requisitos_faltantes: analise?.requisitos_faltantes ?? [],\n      resumo_vaga: analise?.resumo_vaga ?? '',\n      erro\n    }\n  };\n});\n\n// Ordena do maior score para o menor (vagas com erro vão para o fim)\nreturn resultados.sort((a, b) => (b.json.score ?? -1) - (a.json.score ?? -1));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        -112
+      ],
+      "id": "d93243e0-cfc9-4b32-827e-f8df9eb0fb17",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "322a36c1-9ee6-4993-922c-8317868910b9",
+              "leftValue": "={{ $json.score }}",
+              "rightValue": 60,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1248,
+        -96
+      ],
+      "id": "7a71074d-393d-4465-9701-fa7a6289816c",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "chatId": "SEU_CHAT_ID_AQUI",
+        "text": "=🎯 *NOVA VAGA COMPATÍVEL!*  📌 *Vaga:* {{ $('Code in JavaScript1').item.json.title }} 🏢 *Empresa:* {{ $('Code in JavaScript1').item.json.company }} 📍 *Local:* {{ $('Code in JavaScript1').item.json.location }} ({{ $('Code in JavaScript1').item.json.remoto === true ? 'Remoto' : $('Code in JavaScript1').item.json.remoto === false ? 'Presencial/Híbrido' : 'Modalidade não informada' }}) 📊 *Score:* {{ $('Code in JavaScript1').item.json.score }}/100  💡 *Resumo:* {{ $('Code in JavaScript1').item.json.resumo_vaga }}  ✅ *Pontos fortes:* • {{ ($('Code in JavaScript1').item.json.pontos_fortes || []).join('\\n• ') || '—' }}  ⚠️ *O que falta (prepare-se):* • {{ ($('Code in JavaScript1').item.json.requisitos_faltantes || []).join('\\n• ') || '—' }}  🔗 [Abrir a vaga]({{ $('Code in JavaScript1').item.json.url }})",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1696,
+        -176
+      ],
+      "id": "08674967-a352-4d93-965a-389896a81631",
+      "name": "Send a text message",
+      "webhookId": "d95bf77f-7750-4723-8be6-f815fef66664",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "telegramApi": {
+          "id": "nYDm0VMIrkO7UAkm",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1456,
+        -192
+      ],
+      "id": "2d0f1f60-5f82-4dd5-9d7a-776b366c2f8a",
+      "name": "Loop Over Items1"
+    },
+    {
+      "parameters": {
+        "amount": 2
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1904,
+        -176
+      ],
+      "id": "2889dd20-918c-4388-972a-32c0890cfd06",
+      "name": "Wait1",
+      "webhookId": "d06c1890-5a29-4114-bcce-395a596514a3"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1648,
+        -368
+      ],
+      "id": "1ae11b44-450b-4d20-b844-7fb7ee760f62",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1584,
+        112
+      ],
+      "id": "8ffe3129-52ec-4629-ab75-d836c6a68366",
+      "name": "No Operation, do nothing1"
+    },
+    {
+      "parameters": {
+        "operation": "rowNotExists",
+        "dataTableId": {
+          "__rl": true,
+          "value": "QqZwUm6ZzF34laqV",
+          "mode": "list",
+          "cachedResultName": "vagas_vistas",
+          "cachedResultUrl": "/projects/xeN3YAbPJwKwxKHo/datatables/QqZwUm6ZzF34laqV"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "jobID",
+              "keyValue": "={{ $json.id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "8b3d22f7-4823-49f5-9cfb-c14dd43d61d2",
+      "name": "If row does not exist"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "f1cf6026-899a-4aab-a9fa-1a3281e8a42f",
+              "leftValue": "={{ $json.erro }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        1216,
+        -320
+      ],
+      "id": "8c41873d-bd2a-447c-b38e-6881e9c370e7",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "QqZwUm6ZzF34laqV",
+          "mode": "list",
+          "cachedResultName": "vagas_vistas",
+          "cachedResultUrl": "/projects/xeN3YAbPJwKwxKHo/datatables/QqZwUm6ZzF34laqV"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "jobID",
+              "keyValue": "={{ $json.jobId }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "jobID": "={{ $json.jobId }}",
+            "title": "={{ $json.title }}",
+            "company": "={{ $json.company }}",
+            "score": "={{ $json.score }}",
+            "url": "={{ $json.url }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "jobID",
+              "displayName": "jobID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "score",
+              "displayName": "score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "url",
+              "displayName": "url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1312,
+        -544
+      ],
+      "id": "d6c7240c-194d-4639-960f-95f8f3c093cf",
+      "name": "Upsert row(s)"
+    },
+    {
+      "parameters": {
+        "maxItems": 50
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        592,
+        0
+      ],
+      "id": "ca2bb0bf-b880-483a-9954-86b378ef391b",
+      "name": "Limit"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Run an Actor and get dataset",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run an Actor and get dataset": {
+      "main": [
+        [
+          {
+            "node": "If row does not exist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items1": {
+      "main": [
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If row does not exist": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Upsert row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "7cbdd6c5-fb5c-468a-bac2-0fc860ab479d",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "id": "38xMNlUFOIegpduk",
+  "tags": []
+}
